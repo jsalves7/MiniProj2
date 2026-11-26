@@ -130,7 +130,11 @@ export default {
   },
   methods: {
     add() {
-      this.$store.dispatch(`animal/${ADD_ANIMAL}`, this.$data).then(
+      // os campos de ligação vazios (vídeo ou som) não são enviados
+      const animal = Object.assign({}, this.$data, {
+        links: this.links.filter(link => link.url)
+      });
+      this.$store.dispatch(`animal/${ADD_ANIMAL}`, animal).then(
         () => {
           this.$alert(this.getMessage, "Animal adicionado!", "success");
           router.push({ name: "listAnimals" });
