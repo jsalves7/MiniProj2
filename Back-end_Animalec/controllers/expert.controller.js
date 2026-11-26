@@ -146,17 +146,41 @@ const setActive = (active, successMessage) => (req, res) => {
 exports.activate = setActive(true, ExpertMessages.success.s5);
 exports.deactivate = setActive(false, ExpertMessages.success.s4);
 
-// Vista pública: só registos ativos e campos não sensíveis (sem email)
+// Grupo sem acentos, em minúsculas e sem espaços ("Mamífero " -> "mamifero")
+const normalizeGroup = (group) => String(group || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim();
+
+// Vista pública: só registos ativos e campos não sensíveis (sem email).
+// Um especialista aparece se estiver associado ao animal OU ao grupo do animal.
 exports.getByAnimal = (req, res) => {
     const errors = validationResult(req).array();
     if (errors.length > 0) return res.status(406).send(errors);
 
-    Expert.find({
-        "specialization.animals": req.params.id,
-        active: true
-    }).select("name title institution photo website").exec((error, experts) => {
+    Animal.findOne({
+        _id: req.params.id
+    }).select("group").exec((error, animal) => {
         if (error) return res.status(500).send(INTERNAL_ERROR);
-        let message = withBody(ExpertMessages.success.s2, experts);
-        return res.status(message.http).send(message);
+        // animal inexistente: lista vazia, sem revelar mais nada
+        if (!animal) return res.status(ExpertMessages.success.s2.http).send(withBody(ExpertMessages.success.s2, []));
+
+        const matches = [{
+            "specialization.animals": req.params.id
+        }];
+        const group = normalizeGroup(animal.group);
+        if (group) matches.push({
+            "specialization.groups": group
+        });
+
+        Expert.find({
+            $or: matches,
+            active: true
+        }).select("name title institution photo website").exec((error, experts) => {
+            if (error) return res.status(500).send(INTERNAL_ERROR);
+            let message = withBody(ExpertMessages.success.s2, experts);
+            return res.status(message.http).send(message);
+        });
     });
 }
