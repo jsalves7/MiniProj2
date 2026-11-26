@@ -98,6 +98,7 @@
 
 <script>
 import { EDIT_USER } from "@/store/users/user.constants";
+import { AUTH_LOGIN_SUCCESS } from "@/store/auth/auth.constants";
 import HeaderPage from "@/components/HeaderPage.vue"
 import router from "@/router";
 import { mapGetters } from "vuex";
@@ -113,12 +114,18 @@ export default {
     };
   },
   computed: {
-    ...mapGetters("auth", ["getProfile"])
+    ...mapGetters("auth", ["getProfile"]),
+    ...mapGetters("user", ["getMessage"])
   },
   methods: {
     update() {
       this.$store.dispatch(`user/${EDIT_USER}`, this.$data.user).then(
-        () => {
+        res => {
+          // atualiza o perfil guardado com a resposta do servidor (sem password)
+          this.$store.commit(`auth/${AUTH_LOGIN_SUCCESS}`, {
+            token: this.$store.state.auth.token,
+            profile: res.body
+          });
           this.$alert(
             this.getMessage,
             "Perfil atualizado!",
@@ -133,7 +140,11 @@ export default {
     }
   },
   created() {
-    this.user = this.getProfile;
+    // trabalha sobre uma cópia: o input type="date" só aceita yyyy-MM-dd
+    // e a password escrita não deve ficar guardada no estado
+    const profile = JSON.parse(JSON.stringify(this.getProfile));
+    profile.birth_date = profile.birth_date ? profile.birth_date.substring(0, 10) : "";
+    this.user = profile;
   }
 };
 </script>
