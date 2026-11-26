@@ -41,6 +41,11 @@ module.exports = {
             http: 406,
             code: "AnimalNotFound",
             type: "error"
+        },
+        e2: {
+            http: 406,
+            code: "SponsorEmailExists",
+            type: "error"
         }
     }
 }

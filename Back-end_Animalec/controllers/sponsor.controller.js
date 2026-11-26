@@ -34,6 +34,22 @@ const animalsExist = (ids, callback) => {
     }, (error, count) => callback(error, count === ids.length));
 };
 
+// Regra de negócio: o email de um patrocinador é único (sem distinguir maiúsculas).
+// exceptId permite que o próprio registo mantenha o seu email numa atualização.
+const emailTaken = (email, exceptId, callback) => {
+    const escaped = String(email).trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const query = {
+        email: new RegExp("^" + escaped + "$", "i")
+    };
+    if (exceptId) query._id = {
+        $ne: exceptId
+    };
+    Sponsor.countDocuments(query, (error, count) => callback(error, count > 0));
+};
+
+// O índice único da BD também pode rejeitar o email (pedidos em simultâneo)
+const isDuplicateKey = (error) => error && error.code === 11000;
+
 exports.get = (req, res) => {
     Sponsor.find({}).populate("animals", "name group").exec((error, sponsors) => {
         if (error) return res.status(500).send(INTERNAL_ERROR);
@@ -65,10 +81,16 @@ exports.create = (req, res) => {
         if (error) return res.status(500).send(INTERNAL_ERROR);
         if (!exist) return res.status(SponsorMessages.error.e1.http).send(SponsorMessages.error.e1);
 
-        new Sponsor(data).save((error, sponsor) => {
+        emailTaken(data.email, null, (error, taken) => {
             if (error) return res.status(500).send(INTERNAL_ERROR);
-            let message = withBody(SponsorMessages.success.s0, sponsor);
-            return res.header("location", "/sponsors/" + sponsor._id).status(message.http).send(message);
+            if (taken) return res.status(SponsorMessages.error.e2.http).send(SponsorMessages.error.e2);
+
+            new Sponsor(data).save((error, sponsor) => {
+                if (isDuplicateKey(error)) return res.status(SponsorMessages.error.e2.http).send(SponsorMessages.error.e2);
+                if (error) return res.status(500).send(INTERNAL_ERROR);
+                let message = withBody(SponsorMessages.success.s0, sponsor);
+                return res.header("location", "/sponsors/" + sponsor._id).status(message.http).send(message);
+            });
         });
     });
 }
@@ -88,15 +110,21 @@ exports.update = (req, res) => {
         if (error) return res.status(500).send(INTERNAL_ERROR);
         if (!exist) return res.status(SponsorMessages.error.e1.http).send(SponsorMessages.error.e1);
 
-        Sponsor.findOneAndUpdate({
-            _id: req.params.id
-        }, changes, {
-            new: true
-        }).populate("animals", "name group").exec((error, sponsor) => {
+        emailTaken(data.email, req.params.id, (error, taken) => {
             if (error) return res.status(500).send(INTERNAL_ERROR);
-            if (!sponsor) return res.status(SponsorMessages.error.e0.http).send(SponsorMessages.error.e0);
-            let message = withBody(SponsorMessages.success.s1, sponsor);
-            return res.status(message.http).send(message);
+            if (taken) return res.status(SponsorMessages.error.e2.http).send(SponsorMessages.error.e2);
+
+            Sponsor.findOneAndUpdate({
+                _id: req.params.id
+            }, changes, {
+                new: true
+            }).populate("animals", "name group").exec((error, sponsor) => {
+                if (isDuplicateKey(error)) return res.status(SponsorMessages.error.e2.http).send(SponsorMessages.error.e2);
+                if (error) return res.status(500).send(INTERNAL_ERROR);
+                if (!sponsor) return res.status(SponsorMessages.error.e0.http).send(SponsorMessages.error.e0);
+                let message = withBody(SponsorMessages.success.s1, sponsor);
+                return res.status(message.http).send(message);
+            });
         });
     });
 }
