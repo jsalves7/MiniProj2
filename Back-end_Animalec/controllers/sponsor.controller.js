@@ -162,14 +162,16 @@ const setActive = (active, successMessage) => (req, res) => {
 exports.activate = setActive(true, SponsorMessages.success.s5);
 exports.deactivate = setActive(false, SponsorMessages.success.s4);
 
-// Vista pública: só registos ativos e campos não sensíveis (sem email)
+// Vista pública: só registos ativos e campos não sensíveis (sem email).
+// Registos sem o campo "active" (criados por outros alunos) contam como ativos,
+// tal como aparecem na listagem de administração.
 exports.getByAnimal = (req, res) => {
     const errors = validationResult(req).array();
     if (errors.length > 0) return res.status(406).send(errors);
 
     Sponsor.find({
         animals: req.params.id,
-        active: true
+        active: { $ne: false }
     }).select("name type logo website").exec((error, sponsors) => {
         if (error) return res.status(500).send(INTERNAL_ERROR);
         let message = withBody(SponsorMessages.success.s2, sponsors);

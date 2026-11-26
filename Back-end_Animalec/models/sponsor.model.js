@@ -13,7 +13,9 @@ const sponsorSchema = new Schema({
     },
     email: {
         type: String,
-        required: true
+        required: true,
+        // cria o índice único também numa base nova (a base da UC já o tem)
+        unique: true
     },
     website: String,
     logo: String,

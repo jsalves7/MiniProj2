@@ -176,7 +176,8 @@ exports.getByAnimal = (req, res) => {
 
         Expert.find({
             $or: matches,
-            active: true
+            // sem o campo "active" (registos de outros alunos) conta como ativo
+            active: { $ne: false }
         }).select("name title institution photo website").exec((error, experts) => {
             if (error) return res.status(500).send(INTERNAL_ERROR);
             let message = withBody(ExpertMessages.success.s2, experts);
