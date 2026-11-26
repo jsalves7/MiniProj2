@@ -127,7 +127,11 @@ export default {
       this.$alert("Comentários removidos, clique em atualizar!", "Comentários!", "success");
     },
     update() {
-      this.$store.dispatch(`animal/${EDIT_ANIMAL}`, this.$data.animal).then(
+      // os campos de ligação vazios (vídeo ou som) não são enviados
+      const animal = Object.assign({}, this.$data.animal, {
+        links: this.animal.links.filter(link => link.url)
+      });
+      this.$store.dispatch(`animal/${EDIT_ANIMAL}`, animal).then(
         () => {
           this.$alert(this.getMessage, "Animal atualizado!", "success");
           router.push({ name: "listAnimals" });
@@ -140,6 +144,14 @@ export default {
   },
   created() {
     this.animal = this.getAnimalsById(this.$route.params.animalId);
+    // o formulário tem sempre três campos (foto, vídeo e som): um animal
+    // com menos ligações fica com os campos em falta vazios
+    const types = ["photo", "video", "sound"];
+    const links = this.animal.links || [];
+    types.forEach((type, i) => {
+      if (!links[i]) links[i] = { types: type, url: "" };
+    });
+    this.animal.links = links;
   }
 };
 </script>

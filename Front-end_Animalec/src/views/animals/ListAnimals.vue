@@ -118,14 +118,16 @@ export default {
     viewAnimal(id) {
       const animal = this.animals.find(animal => animal._id === id);
 
-      this.$fire({
+      const options = {
         title: animal.name,
         html: this.generateTemplate(animal),
-        imageUrl: animal.links[0].url,
         imageWidth: 400,
         imageHeight: 200,
         imageAlt: "Imagem desconhecida"
-      });
+      };
+      // só há imagem se o animal tiver pelo menos um elemento multimédia
+      if (animal.links && animal.links[0] && animal.links[0].url) options.imageUrl = animal.links[0].url;
+      this.$fire(options);
     },
 
     generateTemplate(animal) {

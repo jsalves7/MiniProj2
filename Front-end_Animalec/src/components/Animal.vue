@@ -2,7 +2,7 @@
   <b-col cols="4">
     <b-card
       :title="animal.name"
-      :img-src="animal.links[0].url"
+      :img-src="imageUrl"
       img-alt="Image"
       img-top
       tag="article"
@@ -30,7 +30,7 @@
       >
         <i class="fas fa-search"></i> ver animal
       </router-link>
-      <b-button variant="info" :href="'https://www.facebook.com/sharer/sharer.php?u=' + animal.links[0].url" target="_blank">
+      <b-button v-if="imageUrl" variant="info" :href="'https://www.facebook.com/sharer/sharer.php?u=' + imageUrl" target="_blank">
         <i class="fab fa-facebook"></i> Partilhar
       </b-button>
 
@@ -49,6 +49,14 @@ export default {
     return {
       color: ""
     };
+  },
+  computed: {
+    // "" quando o animal não tem nenhum elemento multimédia
+    imageUrl() {
+      return this.animal.links && this.animal.links[0]
+        ? this.animal.links[0].url
+        : "";
+    }
   },
   methods: {
     ...mapGetters("auth", ["getProfile"]),

@@ -7,7 +7,11 @@
           <b-card class="overflow-hidden" style="max-width: 1540px; ">
             <b-row>
               <b-col md="6" align="center">
-                <b-card-img :src="animal.links[0].url" class="rounded-0 mb-2"></b-card-img>
+                <b-card-img
+                  v-if="animal.links && animal.links[0] && animal.links[0].url"
+                  :src="animal.links[0].url"
+                  class="rounded-0 mb-2"
+                ></b-card-img>
                 <br />
                 <b-button variant="danger" class="mr-2" @click="setComment()">
                   <i class="fas fa-arrow-alt-circle-left"></i>
@@ -67,6 +71,7 @@
                         <i class="fas fa-comments"></i> COMENTAR
                       </b-button>
                       <b-button
+                        v-if="animal.links && animal.links[1] && animal.links[1].url"
                         variant="outline-success"
                         class="mr-2"
                         @click="showVideo(animal.links[1].url)"
