@@ -78,6 +78,7 @@
 <script>
 import { FETCH_ANIMALS, REMOVE_ANIMAL } from "@/store/animals/animal.constants";
 import HeaderPage from "@/components/HeaderPage.vue";
+import { escapeHtml } from "@/utils/escape";
 import { mapGetters } from "vuex";
 
 export default {
@@ -131,14 +132,16 @@ export default {
     },
 
     generateTemplate(animal) {
+      // todos os valores vindos da BD são escapados (evita injeção de HTML)
       let response = `
-          <h4>Grupo:</b> ${animal.group}</h4>
-          <h5>(nível:</b> ${animal.level})</h5>
-          <p>${animal.description}</p> 
+          <h4>Grupo: ${escapeHtml(animal.group)}</h4>
+          <h5>(nível: ${escapeHtml(animal.level)})</h5>
+          <p>${escapeHtml(animal.description)}</p>
           <p>Elementos multimédia:
         `;
-      for (const link of animal.links) {
-        response += ` <a href='${link.url}' target='_blank'>${link.types}</a>`;
+      for (const link of animal.links || []) {
+        if (!link.url) continue;
+        response += ` <a href="${escapeHtml(link.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(link.types)}</a>`;
       }
       response += `</p><p>Comentários: ${animal.comments.length} Avaliações: ${animal.evaluation.length}</p> `;
       return response;
