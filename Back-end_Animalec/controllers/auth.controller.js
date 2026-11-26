@@ -6,6 +6,7 @@ const AuthMessages = require("../messages/auth.messages");
 const bcrypt = require("bcryptjs");
 const JWT = require("jsonwebtoken");
 const CONFIG = require("../config/config");
+const { publicUser } = require("./user.serializer");
 
 exports.getInfo = (req, res) => {
     let message = AuthMessages.success.s1;
@@ -41,7 +42,7 @@ exports.login = (req, res) => {
         let token = JWT.sign(payload, user.auth.private_key, options);
 
         let message = AuthMessages.success.s0;
-        message.body = user;
+        message.body = publicUser(user);
         return res.header("Authorization", token).status(message.http).send(message);
 
     });

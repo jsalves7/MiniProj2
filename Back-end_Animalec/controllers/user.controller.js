@@ -6,6 +6,28 @@ const UserMessages = require("../messages/user.messages");
 const JWT = require("jsonwebtoken");
 const CONFIG = require("../config/config");
 const Animal = require("../models/animal.model");
+const bcrypt = require("bcryptjs");
+const { publicUser } = require("./user.serializer");
+
+// Constrói o $set da atualização. As chaves nunca são alteradas pelo cliente e a password
+// só muda se for enviado um valor novo (vazio ou já em hash significa "sem alteração").
+// Os campos de "auth" são gravados um a um, para não apagar as credenciais guardadas.
+const AUTH_UPDATABLE = ["username"];
+const BCRYPT_HASH = /^\$2[aby]\$/;
+const buildUpdate = (body) => {
+    const data = Object.assign({}, body);
+    const auth = data.auth;
+    delete data.auth;
+    if (auth && typeof auth === "object") {
+        AUTH_UPDATABLE.forEach(key => {
+            if (auth[key] !== undefined) data["auth." + key] = auth[key];
+        });
+        const password = auth.password;
+        if (typeof password === "string" && password !== "" && !BCRYPT_HASH.test(password))
+            data["auth.password"] = bcrypt.hashSync(escape(password), bcrypt.genSaltSync(2));
+    }
+    return data;
+};
 
 exports.get = (req, res) => {
 
@@ -80,7 +102,7 @@ exports.create = (req, res) => {
 
 
             let message = UserMessages.success.s0;
-            message.body = user;
+            message.body = publicUser(user);
             return res.header("location", "/users/" + user._id).header("Authorization", token).status(message.http).send(message);
         })
     });
@@ -95,7 +117,7 @@ exports.update = (req, res) => {
     User.findOneAndUpdate({
         _id: req.params.id
     }, {
-        $set: req.body
+        $set: buildUpdate(req.body)
     }, {
         new: true
     }, (error, user) => {
@@ -103,7 +125,7 @@ exports.update = (req, res) => {
         if (!user) return res.status(UserMessages.error.e1.http).send(UserMessages.error.e1);
 
         let message = UserMessages.success.s1;
-        message.body = user;
+        message.body = publicUser(user);
         return res.status(message.http).send(message);
 
     });
