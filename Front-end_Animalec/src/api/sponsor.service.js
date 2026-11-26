@@ -10,6 +10,16 @@ async function request(url, options) {
   if (response.ok) {
     return await response.json();
   } else {
+    // o corpo do 406 pode ser um objeto {code} (email repetido) ou um array de erros de validação
+    let body = null;
+    try {
+      body = await response.json();
+    } catch (e) {
+      body = null;
+    }
+    if (response.status === 406 && body && body.code === "SponsorEmailExists") {
+      throw Error("Já existe um patrocinador com este email.");
+    }
     throw Error(handleResponses(response.status));
   }
 }
