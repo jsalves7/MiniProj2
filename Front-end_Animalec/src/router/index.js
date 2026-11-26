@@ -185,4 +185,22 @@ const router = new VueRouter({
   routes
 });
 
+// Ao recarregar a página (ou abrir o endereço diretamente) a store está vazia
+// e estas vistas de detalhe dependem dos dados já carregados na lista.
+// Nesse caso volta-se à lista correspondente em vez de mostrar uma página em branco.
+const LIST_OF_DETAIL = {
+  editAnimal: "listAnimals",
+  editUser: "listUsers",
+  editQuiz: "listQuizzes",
+  editQuestion: "listQuestions",
+  animal: "animals",
+  quiz: "quizzes"
+};
+
+router.beforeEach((to, from, next) => {
+  const list = LIST_OF_DETAIL[to.name];
+  if (list && from.name === null) next({ name: list });
+  else next();
+});
+
 export default router;
