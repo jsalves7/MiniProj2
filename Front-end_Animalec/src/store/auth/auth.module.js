@@ -11,17 +11,42 @@ import {
 
 import { STORAGE_ACCESS_TOKEN, STORAGE_USER_PROFILE } from "../constants";
 
+// Um token sem "exp" legível ou já expirado não serve para nada
+const isTokenExpired = token => {
+  try {
+    const payload = JSON.parse(
+      atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))
+    );
+    return !payload.exp || payload.exp * 1000 <= Date.now();
+  } catch (e) {
+    return true;
+  }
+};
+
+const storedToken =
+  localStorage.getItem(STORAGE_ACCESS_TOKEN) ||
+  sessionStorage.getItem(STORAGE_ACCESS_TOKEN) ||
+  "";
+const hasValidToken = storedToken !== "" && !isTokenExpired(storedToken);
+
+// Ao arrancar, descarta o token expirado em vez de o enviar ao servidor (401)
+if (storedToken !== "" && !hasValidToken) {
+  localStorage.removeItem(STORAGE_ACCESS_TOKEN);
+  localStorage.removeItem(STORAGE_USER_PROFILE);
+  sessionStorage.removeItem(STORAGE_ACCESS_TOKEN);
+  sessionStorage.removeItem(STORAGE_USER_PROFILE);
+}
+
 const state = {
   message: "",
-  token:
-    localStorage.getItem(STORAGE_ACCESS_TOKEN) ||
-    sessionStorage.getItem(STORAGE_ACCESS_TOKEN) ||
-    "",
-  profile: JSON.parse(
-    localStorage.getItem(STORAGE_USER_PROFILE) ||
-      sessionStorage.getItem(STORAGE_USER_PROFILE) ||
-      "{}"
-  )
+  token: hasValidToken ? storedToken : "",
+  profile: hasValidToken
+    ? JSON.parse(
+        localStorage.getItem(STORAGE_USER_PROFILE) ||
+          sessionStorage.getItem(STORAGE_USER_PROFILE) ||
+          "{}"
+      )
+    : {}
 };
 
 // getters
@@ -69,9 +94,9 @@ const actions = {
 export const mutations = {
   [AUTH_LOGIN_SUCCESS]: (state, data) => {
     state.token = data.token;
-    localStorage.STORAGE_ACCESS_TOKEN = data.token;
+    localStorage.setItem(STORAGE_ACCESS_TOKEN, data.token);
     state.profile = data.profile;
-    localStorage.STORAGE_USER_PROFILE = JSON.stringify(data.profile);
+    localStorage.setItem(STORAGE_USER_PROFILE, JSON.stringify(data.profile));
   },
 
   [AUTH_LOGOUT_SUCCESS]: state => {
