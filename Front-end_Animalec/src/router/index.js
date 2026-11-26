@@ -74,15 +74,16 @@ const routes = [
     name: "listAnimals",
     component: () => import("@/views/animals/ListAnimals.vue")
   },
-  {
-    path: "/admin/animals/:animalId",
-    name: "editAnimal",
-    component: () => import("@/views/animals/EditAnimal.vue")
-  },
+  // "add" tem de vir antes de ":animalId", senão é tratado como um id
   {
     path: "/admin/animals/add",
     name: "addAnimal",
     component: () => import("@/views/animals/AddAnimal.vue")
+  },
+  {
+    path: "/admin/animals/:animalId",
+    name: "editAnimal",
+    component: () => import("@/views/animals/EditAnimal.vue")
   },
   {
     path: "/admin/sponsors",
