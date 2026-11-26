@@ -5,6 +5,8 @@ import {
   ADD_EXPERT,
   EDIT_EXPERT,
   REMOVE_EXPERT,
+  ACTIVATE_EXPERT,
+  DEACTIVATE_EXPERT,
   // Mutations
   SET_EXPERTS,
   SET_MESSAGE
@@ -69,6 +71,34 @@ const actions = {
       expertService.removeExpert(rootState.auth.token, id).then(
         res => {
           commit(SET_MESSAGE, "O especialista foi removido com sucesso!");
+          resolve(res);
+        },
+        err => {
+          commit(SET_MESSAGE, err.message);
+          reject(err);
+        }
+      );
+    });
+  },
+  [ACTIVATE_EXPERT]: ({ commit, rootState }, id) => {
+    return new Promise((resolve, reject) => {
+      expertService.activateExpert(rootState.auth.token, id).then(
+        res => {
+          commit(SET_MESSAGE, "O especialista foi ativado com sucesso!");
+          resolve(res);
+        },
+        err => {
+          commit(SET_MESSAGE, err.message);
+          reject(err);
+        }
+      );
+    });
+  },
+  [DEACTIVATE_EXPERT]: ({ commit, rootState }, id) => {
+    return new Promise((resolve, reject) => {
+      expertService.deactivateExpert(rootState.auth.token, id).then(
+        res => {
+          commit(SET_MESSAGE, "O especialista foi desativado com sucesso!");
           resolve(res);
         },
         err => {

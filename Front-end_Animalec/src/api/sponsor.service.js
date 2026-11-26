@@ -49,6 +49,14 @@ const sponsorService = {
     return request(`${API_URL}/sponsors/${id}`, { method: "DELETE", headers: headers(token) });
   },
 
+  activateSponsor(token, id) {
+    return request(`${API_URL}/sponsors/activate/${id}`, { method: "PUT", headers: headers(token) });
+  },
+
+  deactivateSponsor(token, id) {
+    return request(`${API_URL}/sponsors/deactivate/${id}`, { method: "PUT", headers: headers(token) });
+  },
+
   // Vista pública do animal: só registos ativos e dados não sensíveis
   getSponsorsByAnimal(token, animalId) {
     return request(`${API_URL}/animals/${animalId}/sponsors`, { method: "GET", headers: headers(token) });

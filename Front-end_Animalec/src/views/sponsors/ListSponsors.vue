@@ -54,6 +54,7 @@
                 </th>
                 <th scope="col">TIPO</th>
                 <th scope="col">ANIMAIS</th>
+                <th scope="col">ESTADO</th>
                 <th scope="col">AÇÕES</th>
               </tr>
             </thead>
@@ -62,6 +63,9 @@
                 <td class="pt-4">{{sponsor.name}}</td>
                 <td class="pt-4">{{typeLabel(sponsor.type)}}</td>
                 <td class="pt-4">{{animalNames(sponsor)}}</td>
+                <td class="pt-4">
+                  <span :class="['badge', sponsor.active ? 'badge-success' : 'badge-secondary']">{{sponsor.active ? "Ativo" : "Inativo"}}</span>
+                </td>
                 <td class="text-nowrap">
                   <router-link
                     :to="{name:'editSponsor', params:{sponsorId: sponsor._id}}"
@@ -78,6 +82,15 @@
                     <i class="fas fa-search" aria-hidden="true"></i> VER
                   </button>
                   <button
+                    @click="toggleActive(sponsor)"
+                    type="button"
+                    :class="['btn', 'mr-2', 'mt-2', sponsor.active ? 'btn-outline-warning' : 'btn-outline-info']"
+                    :aria-label="(sponsor.active ? 'Desativar ' : 'Ativar ') + sponsor.name"
+                  >
+                    <i :class="['fas', sponsor.active ? 'fa-toggle-off' : 'fa-toggle-on']" aria-hidden="true"></i>
+                    {{ sponsor.active ? "DESATIVAR" : "ATIVAR" }}
+                  </button>
+                  <button
                     @click="removeSponsor(sponsor._id)"
                     type="button"
                     class="btn btn-outline-danger mr-2 mt-2"
@@ -87,7 +100,7 @@
                 </td>
               </tr>
               <tr v-if="sponsors.length === 0">
-                <td colspan="4" class="text-center">Ainda não há patrocinadores.</td>
+                <td colspan="5" class="text-center">Ainda não há patrocinadores.</td>
               </tr>
             </tbody>
           </table>
@@ -120,7 +133,12 @@
 </template>
 
 <script>
-import { FETCH_SPONSORS, REMOVE_SPONSOR } from "@/store/sponsors/sponsor.constants";
+import {
+  FETCH_SPONSORS,
+  REMOVE_SPONSOR,
+  ACTIVATE_SPONSOR,
+  DEACTIVATE_SPONSOR
+} from "@/store/sponsors/sponsor.constants";
 import HeaderPage from "@/components/HeaderPage.vue";
 import { mapGetters } from "vuex";
 import { typeLabel } from "@/utils/labels";
@@ -166,6 +184,35 @@ export default {
     viewSponsor(sponsor) {
       this.selected = sponsor;
       this.$bvModal.show("sponsor-detail");
+    },
+    toggleActive(sponsor) {
+      const activating = !sponsor.active;
+      this.$confirm(
+        "Se sim, clique em OK",
+        activating ? "Deseja ativar o patrocinador?" : "Deseja desativar o patrocinador?",
+        "warning",
+        { confirmButtonText: "OK", cancelButtonText: "Cancelar" }
+      ).then(
+        () => {
+          const action = activating ? ACTIVATE_SPONSOR : DEACTIVATE_SPONSOR;
+          this.$store.dispatch(`sponsor/${action}`, sponsor._id).then(
+            () => {
+              this.$alert(
+                this.getMessage,
+                activating ? "Patrocinador ativado!" : "Patrocinador desativado!",
+                "success"
+              );
+              this.fetchSponsors();
+            },
+            err => {
+              this.$alert(`${err.message}`, "Erro", "error");
+            }
+          );
+        },
+        () => {
+          this.$alert("Operação cancelada!", "Informação", "info");
+        }
+      );
     },
     removeSponsor(id) {
       this.$confirm(

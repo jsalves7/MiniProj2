@@ -5,6 +5,8 @@ import {
   ADD_SPONSOR,
   EDIT_SPONSOR,
   REMOVE_SPONSOR,
+  ACTIVATE_SPONSOR,
+  DEACTIVATE_SPONSOR,
   // Mutations
   SET_SPONSORS,
   SET_MESSAGE
@@ -69,6 +71,34 @@ const actions = {
       sponsorService.removeSponsor(rootState.auth.token, id).then(
         res => {
           commit(SET_MESSAGE, "O patrocinador foi removido com sucesso!");
+          resolve(res);
+        },
+        err => {
+          commit(SET_MESSAGE, err.message);
+          reject(err);
+        }
+      );
+    });
+  },
+  [ACTIVATE_SPONSOR]: ({ commit, rootState }, id) => {
+    return new Promise((resolve, reject) => {
+      sponsorService.activateSponsor(rootState.auth.token, id).then(
+        res => {
+          commit(SET_MESSAGE, "O patrocinador foi ativado com sucesso!");
+          resolve(res);
+        },
+        err => {
+          commit(SET_MESSAGE, err.message);
+          reject(err);
+        }
+      );
+    });
+  },
+  [DEACTIVATE_SPONSOR]: ({ commit, rootState }, id) => {
+    return new Promise((resolve, reject) => {
+      sponsorService.deactivateSponsor(rootState.auth.token, id).then(
+        res => {
+          commit(SET_MESSAGE, "O patrocinador foi desativado com sucesso!");
           resolve(res);
         },
         err => {

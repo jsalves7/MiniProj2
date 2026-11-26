@@ -39,6 +39,14 @@ const expertService = {
     return request(`${API_URL}/experts/${id}`, { method: "DELETE", headers: headers(token) });
   },
 
+  activateExpert(token, id) {
+    return request(`${API_URL}/experts/activate/${id}`, { method: "PUT", headers: headers(token) });
+  },
+
+  deactivateExpert(token, id) {
+    return request(`${API_URL}/experts/deactivate/${id}`, { method: "PUT", headers: headers(token) });
+  },
+
   // Vista pública do animal: só registos ativos e dados não sensíveis
   getExpertsByAnimal(token, animalId) {
     return request(`${API_URL}/animals/${animalId}/experts`, { method: "GET", headers: headers(token) });

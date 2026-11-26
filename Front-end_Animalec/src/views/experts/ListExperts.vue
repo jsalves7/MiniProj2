@@ -54,6 +54,7 @@
                 </th>
                 <th scope="col">INSTITUIÇÃO</th>
                 <th scope="col">ESPECIALIZAÇÃO</th>
+                <th scope="col">ESTADO</th>
                 <th scope="col">AÇÕES</th>
               </tr>
             </thead>
@@ -62,6 +63,9 @@
                 <td class="pt-4">{{expert.name}}</td>
                 <td class="pt-4">{{expert.institution}}</td>
                 <td class="pt-4">{{specialization(expert)}}</td>
+                <td class="pt-4">
+                  <span :class="['badge', expert.active ? 'badge-success' : 'badge-secondary']">{{expert.active ? "Ativo" : "Inativo"}}</span>
+                </td>
                 <td class="text-nowrap">
                   <router-link
                     :to="{name:'editExpert', params:{expertId: expert._id}}"
@@ -78,6 +82,15 @@
                     <i class="fas fa-search" aria-hidden="true"></i> VER
                   </button>
                   <button
+                    @click="toggleActive(expert)"
+                    type="button"
+                    :class="['btn', 'mr-2', 'mt-2', expert.active ? 'btn-outline-warning' : 'btn-outline-info']"
+                    :aria-label="(expert.active ? 'Desativar ' : 'Ativar ') + expert.name"
+                  >
+                    <i :class="['fas', expert.active ? 'fa-toggle-off' : 'fa-toggle-on']" aria-hidden="true"></i>
+                    {{ expert.active ? "DESATIVAR" : "ATIVAR" }}
+                  </button>
+                  <button
                     @click="removeExpert(expert._id)"
                     type="button"
                     class="btn btn-outline-danger mr-2 mt-2"
@@ -87,7 +100,7 @@
                 </td>
               </tr>
               <tr v-if="experts.length === 0">
-                <td colspan="4" class="text-center">Ainda não há especialistas.</td>
+                <td colspan="5" class="text-center">Ainda não há especialistas.</td>
               </tr>
             </tbody>
           </table>
@@ -120,7 +133,12 @@
 </template>
 
 <script>
-import { FETCH_EXPERTS, REMOVE_EXPERT } from "@/store/experts/expert.constants";
+import {
+  FETCH_EXPERTS,
+  REMOVE_EXPERT,
+  ACTIVATE_EXPERT,
+  DEACTIVATE_EXPERT
+} from "@/store/experts/expert.constants";
 import HeaderPage from "@/components/HeaderPage.vue";
 import { mapGetters } from "vuex";
 import { groupLabel } from "@/utils/labels";
@@ -171,6 +189,35 @@ export default {
     viewExpert(expert) {
       this.selected = expert;
       this.$bvModal.show("expert-detail");
+    },
+    toggleActive(expert) {
+      const activating = !expert.active;
+      this.$confirm(
+        "Se sim, clique em OK",
+        activating ? "Deseja ativar o especialista?" : "Deseja desativar o especialista?",
+        "warning",
+        { confirmButtonText: "OK", cancelButtonText: "Cancelar" }
+      ).then(
+        () => {
+          const action = activating ? ACTIVATE_EXPERT : DEACTIVATE_EXPERT;
+          this.$store.dispatch(`expert/${action}`, expert._id).then(
+            () => {
+              this.$alert(
+                this.getMessage,
+                activating ? "Especialista ativado!" : "Especialista desativado!",
+                "success"
+              );
+              this.fetchExperts();
+            },
+            err => {
+              this.$alert(`${err.message}`, "Erro", "error");
+            }
+          );
+        },
+        () => {
+          this.$alert("Operação cancelada!", "Informação", "info");
+        }
+      );
     },
     removeExpert(id) {
       this.$confirm(
