@@ -1,15 +1,15 @@
 <template>
   <form @submit.prevent="$emit('submit')">
-    <fieldset class="mb-4">
+    <fieldset class="entity-box mb-4">
       <legend>Dados de identificação</legend>
       <div class="form-group">
-        <label for="txtName">Nome</label>
+        <label for="txtName" class="required">Nome</label>
         <input
           id="txtName"
           v-model="sponsor.name"
           type="text"
           class="form-control form-control-lg"
-          placeholder="escreve nome"
+          placeholder="escreve..."
           required
         />
       </div>
@@ -23,13 +23,13 @@
         </select>
       </div>
       <div class="form-group">
-        <label for="txtEmail">Email</label>
+        <label for="txtEmail" class="required">Email</label>
         <input
           id="txtEmail"
           v-model="sponsor.email"
           type="email"
           class="form-control form-control-lg"
-          placeholder="escreve email"
+          placeholder="escreve..."
           required
         />
       </div>
@@ -40,7 +40,7 @@
           v-model="sponsor.website"
           type="url"
           class="form-control form-control-lg"
-          placeholder="https://..."
+          placeholder="escreve..."
         />
       </div>
       <div class="form-group">
@@ -50,7 +50,7 @@
           v-model="sponsor.logo"
           type="url"
           class="form-control form-control-lg"
-          placeholder="https://..."
+          placeholder="escreve..."
         />
       </div>
       <div class="form-group">
@@ -59,7 +59,7 @@
           id="txtDescription"
           v-model="sponsor.description"
           class="form-control form-control-lg"
-          placeholder="escreve descrição"
+          placeholder="escreve..."
           rows="4"
         ></textarea>
       </div>
@@ -69,9 +69,9 @@
       </div>
     </fieldset>
 
-    <fieldset class="mb-4">
+    <fieldset class="entity-box mb-4">
       <legend>Associações</legend>
-      <AnimalPicker v-model="sponsor.animals" :animals="animals" label="Animais patrocinados" />
+      <AnimalPicker v-model="sponsor.animals" :animals="animals" label="Animais patrocinados (N:M)" />
     </fieldset>
 
     <slot></slot>
@@ -91,3 +91,5 @@ export default {
   }
 };
 </script>
+
+<style src="@/assets/entity-form.css"></style>

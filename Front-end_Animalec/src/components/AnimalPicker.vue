@@ -1,21 +1,21 @@
 <template>
   <div class="animal-picker">
+    <p class="font-weight-bold mb-1" :id="badgesId">{{label}}</p>
     <div class="form-group">
-      <label :for="filterId">Pesquisar animal</label>
+      <label :for="filterId" class="sr-only">Pesquisar animal</label>
       <input
         :id="filterId"
         v-model="filter"
         type="search"
         class="form-control"
-        placeholder="escreve parte do nome"
+        placeholder="pesquisar animal"
       />
     </div>
 
-    <p class="mb-1" :id="badgesId">{{label}}:</p>
     <ul class="list-unstyled mb-3" :aria-labelledby="badgesId">
       <li v-if="selectedAnimals.length === 0" class="text-muted">Nenhum animal associado.</li>
       <li v-for="animal in selectedAnimals" :key="animal._id" class="d-inline-block mr-2 mb-1">
-        <b-badge variant="secondary" class="p-2">
+        <b-badge pill variant="dark" class="px-3 py-2">
           {{animal.name}}
           <button
             type="button"

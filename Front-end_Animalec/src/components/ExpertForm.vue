@@ -1,15 +1,15 @@
 <template>
   <form @submit.prevent="$emit('submit')">
-    <fieldset class="mb-4">
+    <fieldset class="entity-box mb-4">
       <legend>Dados de identificação</legend>
       <div class="form-group">
-        <label for="txtName">Nome</label>
+        <label for="txtName" class="required">Nome</label>
         <input
           id="txtName"
           v-model="expert.name"
           type="text"
           class="form-control form-control-lg"
-          placeholder="escreve nome"
+          placeholder="escreve..."
           required
         />
       </div>
@@ -20,7 +20,7 @@
           v-model="expert.title"
           type="text"
           class="form-control form-control-lg"
-          placeholder="ex.: Doutor em Biologia"
+          placeholder="escreve..."
         />
       </div>
       <div class="form-group">
@@ -31,31 +31,31 @@
           type="text"
           list="lstInstitutions"
           class="form-control form-control-lg"
-          placeholder="escreve instituição"
+          placeholder="escreve..."
         />
         <datalist id="lstInstitutions">
           <option v-for="name in institutions" :key="name" :value="name"></option>
         </datalist>
       </div>
       <div class="form-group">
-        <label for="txtEmail">Email</label>
+        <label for="txtEmail" class="required">Email</label>
         <input
           id="txtEmail"
           v-model="expert.email"
           type="email"
           class="form-control form-control-lg"
-          placeholder="escreve email"
+          placeholder="escreve..."
           required
         />
       </div>
       <div class="form-group">
-        <label for="txtWebsite">Website (página institucional ou ORCID)</label>
+        <label for="txtWebsite">Website (institucional / ORCID)</label>
         <input
           id="txtWebsite"
           v-model="expert.website"
           type="url"
           class="form-control form-control-lg"
-          placeholder="https://..."
+          placeholder="escreve..."
         />
       </div>
       <div class="form-group">
@@ -65,7 +65,7 @@
           v-model="expert.photo"
           type="url"
           class="form-control form-control-lg"
-          placeholder="https://..."
+          placeholder="escreve..."
         />
       </div>
       <div class="form-group">
@@ -74,17 +74,17 @@
           id="txtBio"
           v-model="expert.bio"
           class="form-control form-control-lg"
-          placeholder="escreve biografia"
+          placeholder="escreve..."
           rows="4"
         ></textarea>
       </div>
     </fieldset>
 
-    <fieldset class="mb-4">
+    <fieldset class="entity-box mb-4">
       <legend>Associações</legend>
       <p class="text-muted">É obrigatório escolher pelo menos um grupo ou um animal.</p>
       <fieldset class="mb-3">
-        <legend class="h6">Grupos taxonómicos</legend>
+        <legend class="h6">Grupos taxonómicos (N:M)</legend>
         <div v-for="group in groups" :key="group.value" class="custom-control custom-checkbox custom-control-inline">
           <input
             :id="'chkGroup-' + group.value"
@@ -99,7 +99,7 @@
       <AnimalPicker
         v-model="expert.specialization.animals"
         :animals="animals"
-        label="Animais específicos"
+        label="Animais específicos (N:M)"
       />
     </fieldset>
 
@@ -132,3 +132,5 @@ export default {
   }
 };
 </script>
+
+<style src="@/assets/entity-form.css"></style>

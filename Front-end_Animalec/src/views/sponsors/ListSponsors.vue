@@ -61,7 +61,7 @@
             <tbody>
               <tr v-for="sponsor of sponsors" :key="sponsor._id">
                 <td class="pt-4">{{sponsor.name}}</td>
-                <td class="pt-4">{{typeLabel(sponsor.type)}}</td>
+                <td class="pt-4">{{sponsor.type ? typeLabel(sponsor.type).toLowerCase() : ""}}</td>
                 <td class="pt-4">{{animalNames(sponsor)}}</td>
                 <td class="pt-4">
                   <span :class="['badge', sponsor.active ? 'badge-success' : 'badge-secondary']">{{sponsor.active ? "Ativo" : "Inativo"}}</span>
@@ -110,12 +110,19 @@
       </b-row>
 
       <!--DETALHE-->
-      <b-modal id="sponsor-detail" :title="selected ? selected.name : ''" ok-only ok-title="FECHAR">
+      <b-modal
+        id="sponsor-detail"
+        :title="selected ? selected.name : ''"
+        body-class="py-3"
+        footer-class="py-3"
+        ok-only
+        ok-title="FECHAR"
+      >
         <dl v-if="selected">
           <dt>Estado</dt>
           <dd>{{selected.active ? "Ativo" : "Inativo"}}</dd>
           <dt>Tipo</dt>
-          <dd>{{selected.type ? typeLabel(selected.type) : "—"}}</dd>
+          <dd>{{selected.type ? typeLabel(selected.type).toLowerCase() : "—"}}</dd>
           <dt>Email</dt>
           <dd>{{selected.email}}</dd>
           <dt>Website</dt>

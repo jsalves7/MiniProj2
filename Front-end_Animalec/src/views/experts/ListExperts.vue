@@ -110,7 +110,14 @@
       </b-row>
 
       <!--DETALHE-->
-      <b-modal id="expert-detail" :title="selected ? selected.name : ''" ok-only ok-title="FECHAR">
+      <b-modal
+        id="expert-detail"
+        :title="selected ? selected.name : ''"
+        body-class="py-3"
+        footer-class="py-3"
+        ok-only
+        ok-title="FECHAR"
+      >
         <dl v-if="selected">
           <dt>Estado</dt>
           <dd>{{selected.active ? "Ativo" : "Inativo"}}</dd>
@@ -125,7 +132,7 @@
           <dt>Biografia</dt>
           <dd>{{selected.bio || "—"}}</dd>
           <dt>Especialização</dt>
-          <dd>{{specialization(selected)}}</dd>
+          <dd>{{specialization(selected) || "—"}}</dd>
         </dl>
       </b-modal>
     </b-container>
@@ -182,7 +189,7 @@ export default {
       const parts = [];
       const groups = expert.specialization.groups;
       const names = expert.specialization.animals.map(animal => animal.name);
-      if (groups.length) parts.push(`Grupos: ${groups.map(groupLabel).join(", ")}`);
+      if (groups.length) parts.push(`Grupos: ${groups.map(group => groupLabel(group).toLowerCase()).join(", ")}`);
       if (names.length) parts.push(`Animais (${names.length}): ${names.join(", ")}`);
       return parts.join(" · ");
     },
