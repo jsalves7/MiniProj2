@@ -6,7 +6,7 @@ Aplicação web sobre animais, feita na UC de Programação Web Avançada (MEIW)
 - **Back-end:** Node/Express com Mongoose 5 e autenticação JWT, porta **8080**.
 - **Base de dados:** MongoDB (base `test`), local em Docker, porta **27017**.
 
-A Tarefa 3.1 b acrescentou ao back-office os **patrocinadores (sponsors)** e os **especialistas (experts)**. Esta entrega (Tarefa 3.2) põe a aplicação a funcionar de ponta a ponta com uma cópia local da base de dados da UC, corrige o front-end, completa patrocinadores e especialistas (incluindo ativar/desativar), documenta a API (com coleção Postman) e acrescenta um `Dockerfile` e serviços no Compose.
+Esta entrega (Tarefa 3.2) põe a aplicação a funcionar de ponta a ponta com uma cópia local da base de dados da UC, corrige o front-end, completa patrocinadores e especialistas (incluindo ativar/desativar), documenta a API (com coleção Postman) e acrescenta um `Dockerfile` e serviços no Compose.
 
 ## Estrutura do repositório
 
@@ -184,6 +184,17 @@ Os PDF foram gerados a partir dos `.drawio` com o draw.io (A4) e os wireframes s
 - A imagem do front-end compila em `node:20-alpine` (as dependências são só JavaScript), o que poupa espaço em disco face a `node:20`.
 - O `package-lock.json` do front-end ganhou a entrada `jquery@3.8.0` (dependência *peer* do Bootstrap) para o `npm ci` do Docker funcionar.
 - A semântica HTML5 usa `<main>` em `App.vue`, `section[aria-labelledby]`, `nav[aria-label]`, tabelas com `caption` e `th scope`, `fieldset` e `legend`, `label for`, inputs `email`, `url` e `date`, e ícones `aria-hidden`. Os botões de ativar/desativar têm `aria-label` com o nome da entidade.
+
+## Coleções partilhadas com outros alunos
+
+A base da UC já traz as coleções `sponsors` e `experts`, preenchidas por outros alunos com campos que nem sempre coincidem com os deste projeto. Mantive esses nomes, porque o enunciado manda correr o projeto sobre essa base (`test`) e as entidades da Tarefa 3.1 chamam-se assim. Os dados de teste que criei levam o prefixo `JoshuaAlves-`, para se distinguirem dos dos outros.
+
+O que isto implica:
+
+- **Campo `active` em falta.** Há registos antigos sem `active`. Contam como **ativos**: aparecem como "Ativo" na listagem de administração e também na página pública do animal (a consulta é `active: { $ne: false }`; só `active: false` os esconde).
+- **Email único.** O modelo de patrocinador declara `unique: true` no email, por isso o índice único é criado também numa base nova (a base da UC já o tem). Além disso, o servidor compara os emails sem distinguir maiúsculas de minúsculas e responde 406 `SponsorEmailExists`, o que inclui emails já usados por patrocinadores de outros alunos.
+- **Ids de animais que não existem.** Alguns patrocinadores e especialistas de outros alunos referem animais que não estão nesta base. O `populate` ignora-os sem erro e não são alterados nem apagados.
+- **Campos extra.** O `PUT` só grava os campos previstos (`$set`), por isso editar um registo não apaga campos desconhecidos que ele já tinha.
 
 ## Limitações conhecidas
 
