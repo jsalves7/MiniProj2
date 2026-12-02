@@ -115,6 +115,7 @@ Já existiam ou ficaram fora do âmbito; não foram alteradas.
 
 - **Segurança:** `GET /users` e `GET /users/:id` devolvem o hash da palavra-passe e a `private_key` a qualquer autenticado.
 - **Segurança:** `POST /users` é público e aceita `type` (qualquer pessoa se regista como admin); `PUT /users/:id` deixa qualquer autenticado alterar outro utilizador, incluindo o `type`.
+- **Segurança:** as rotas de Sponsors e Experts usam só `checkAuth`, como as restantes entidades da API: confirma a sessão mas não distingue papéis. Qualquer utilizador autenticado pode criar, editar, apagar, ativar e desativar registos, e `GET /sponsors` e `GET /experts` devolvem o documento completo (incluindo o email). Um 403 para quem não é administrador só seria efetivo depois de corrigir `POST /users` e `PUT /users/:id` (ponto anterior); ficou fora do âmbito para manter o comportamento base da API.
 - **Segurança:** `GET /animals` passa `req.query` diretamente a `Animal.find` (o mesmo acontece em `GET /users`, `/quizzes`, `/questions` e `/users/levels`).
 - `/ranking` avisa de chaves repetidas com nomes de utilizador iguais; o formulário de animal repete `id="txtPhoto"`.
 - `npm run lint` dá cerca de 900 avisos de formatação (`prettier/prettier`) em código original; nenhum erro.
