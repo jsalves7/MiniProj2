@@ -125,5 +125,5 @@ Já existiam ou ficaram fora do âmbito; não foram alteradas.
 ## Segredos
 
 - O repositório não contém a ligação à base da UC, palavras-passe nem contas de email; os valores sensíveis vêm do ambiente ou do `.env`.
-- As credenciais do MongoDB Atlas e do Gmail que estavam no `config/config.js` da Tarefa 3.1 **continuam no histórico do Git desse repositório** e devem ser **rodadas** por quem as gere (vêm do código original do Animalec).
+- As credenciais do MongoDB Atlas e do Gmail que estavam no `config/config.js` do código original do Animalec **continuam no histórico do Git do repositório de origem** e devem ser **rodadas** por quem as gere.
 - A URI da base da UC só aparece aqui como `<URI_DA_BD_DA_UC>`; não a escrever em ficheiros, scripts nem commits.
