@@ -1,0 +1,23 @@
+/* Aspeto dos formulários de patrocinadores e especialistas, conforme os mockups:
+   caixas com legenda sobre o rebordo, asteriscos nos campos obrigatórios e
+   caixas de seleção quadradas (o CSS global arredonda-as). */
+fieldset.entity-box {
+  border: 1px solid #dee2e6;
+  border-radius: 0.25rem;
+  padding: 0 1rem 0.5rem;
+}
+
+fieldset.entity-box > legend {
+  width: auto;
+  padding: 0 0.5rem;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.entity-box .required::after {
+  content: " *";
+}
+
+.entity-box .custom-checkbox .custom-control-label::before {
+  border-radius: 0.2rem;
+}

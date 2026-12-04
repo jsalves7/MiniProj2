@@ -1,0 +1,934 @@
+{
+  "info": {
+    "name": "Animalec API",
+    "description": "Coleção da API do Animalec (Tarefa 3.2). Execute primeiro «Criar utilizador de teste» (só uma vez) e depois «Login» para guardar o token. Os dados criados usam o prefixo JoshuaAlves- e são removidos no fim de cada pasta.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Autenticação",
+      "item": [
+        {
+          "name": "Criar utilizador de teste",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Estado 201 (criado) ou 409 (já existe)\", () => pm.expect(pm.response.code).to.be.oneOf([201, 409]));",
+                  "if (pm.response.code === 201) pm.environment.set(\"token\", pm.response.headers.get(\"Authorization\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Admin\",\n  \"type\": \"admin\",\n  \"birth_date\": \"2000-01-01\",\n  \"description\": \"Utilizador de teste da coleção Postman\",\n  \"location\": {\n    \"city\": \"Lisboa\",\n    \"district\": \"Lisboa\",\n    \"country\": \"Portugal\"\n  },\n  \"auth\": {\n    \"username\": \"{{username}}\",\n    \"password\": \"{{password}}\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users"
+              ]
+            },
+            "description": "O ambiente usa admin/admin, como no enunciado, mas esse utilizador não existe nos dados restaurados; este pedido cria-o (só é preciso uma vez). O POST /users é público. Se o utilizador já existir, a API responde 409 UsernameDuplicate e basta fazer Login. Para usar outro utilizador, altere username e password no ambiente."
+          }
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Estado 200\", () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Formato {code,http,type,body}\", () => {",
+                  "  pm.expect(json).to.include.keys(\"code\", \"http\", \"type\");",
+                  "  pm.expect(json).to.have.property(\"body\");",
+                  "});",
+                  "pm.test(\"Token devolvido no cabeçalho Authorization\", () => pm.expect(pm.response.headers.get(\"Authorization\")).to.be.a(\"string\").and.not.empty);",
+                  "if (pm.response.code === 200) pm.environment.set(\"token\", pm.response.headers.get(\"Authorization\"));",
+                  "pm.test(\"A resposta não contém a hash da password nem a chave privada\", () => { const a = pm.response.json().body.auth; pm.expect(a).to.not.have.property(\"password\"); pm.expect(a).to.not.have.property(\"private_key\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{username}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth"
+              ]
+            },
+            "description": "O token vem no cabeçalho de resposta Authorization e é guardado na variável de ambiente token. Se der 403, execute antes «Criar utilizador de teste»."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Animais",
+      "item": [
+        {
+          "name": "Listar animais",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Estado 200\", () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Formato {code,http,type,body}\", () => {",
+                  "  pm.expect(json).to.include.keys(\"code\", \"http\", \"type\");",
+                  "  pm.expect(json.body).to.be.an(\"array\");",
+                  "});",
+                  "const animals = pm.response.json().body; if (animals.length) pm.collectionVariables.set(\"animalId\", animals[0]._id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "{{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/animals",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "animals"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Patrocinadores",
+      "item": [
+        {
+          "name": "Listar patrocinador",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Estado 200\", () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Formato {code,http,type,body}\", () => {",
+                  "  pm.expect(json).to.include.keys(\"code\", \"http\", \"type\");",
+                  "  pm.expect(json.body).to.be.an(\"array\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "{{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/sponsors",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "sponsors"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Criar patrocinador",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Estado 201\", () => pm.response.to.have.status(201));",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Formato {code,http,type,body}\", () => {",
+                  "  pm.expect(json).to.include.keys(\"code\", \"http\", \"type\");",
+                  "  pm.expect(json).to.have.property(\"body\");",
+                  "});",
+                  "pm.collectionVariables.set(\"sponsorId\", pm.response.json().body._id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "{{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"JoshuaAlves-Patrocinador Postman\",\n  \"type\": \"empresa\",\n  \"email\": \"joshuaalves-postman@example.com\",\n  \"website\": \"https://example.com\",\n  \"description\": \"Patrocinador criado pelo Postman\",\n  \"animals\": [\n    \"{{animalId}}\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/sponsors",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "sponsors"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Obter patrocinador por id",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Estado 200\", () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Formato {code,http,type,body}\", () => {",
+                  "  pm.expect(json).to.include.keys(\"code\", \"http\", \"type\");",
+                  "  pm.expect(json).to.have.property(\"body\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "{{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/sponsors/{{sponsorId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "sponsors",
+                "{{sponsorId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Atualizar patrocinador",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Estado 200\", () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Formato {code,http,type,body}\", () => {",
+                  "  pm.expect(json).to.include.keys(\"code\", \"http\", \"type\");",
+                  "  pm.expect(json).to.have.property(\"body\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "{{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"JoshuaAlves-Patrocinador Postman\",\n  \"type\": \"empresa\",\n  \"email\": \"joshuaalves-postman@example.com\",\n  \"website\": \"https://example.com\",\n  \"description\": \"Atualizado\",\n  \"animals\": [\n    \"{{animalId}}\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/sponsors/{{sponsorId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "sponsors",
+                "{{sponsorId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Desativar patrocinador",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Estado 200\", () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Formato {code,http,type}\", () => {",
+                  "  pm.expect(json).to.include.keys(\"code\", \"http\", \"type\");",
+                  "",
+                  "});",
+                  "pm.test(\"code = Deactivated\", () => pm.expect(pm.response.json().code).to.eql(\"Deactivated\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "{{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/sponsors/deactivate/{{sponsorId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "sponsors",
+                "deactivate",
+                "{{sponsorId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Ativar patrocinador",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Estado 200\", () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Formato {code,http,type}\", () => {",
+                  "  pm.expect(json).to.include.keys(\"code\", \"http\", \"type\");",
+                  "",
+                  "});",
+                  "pm.test(\"code = Activated\", () => pm.expect(pm.response.json().code).to.eql(\"Activated\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "{{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/sponsors/activate/{{sponsorId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "sponsors",
+                "activate",
+                "{{sponsorId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Criar patrocinador com email repetido (erro)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Estado 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"code = SponsorEmailExists\", () => pm.expect(pm.response.json().code).to.eql(\"SponsorEmailExists\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "{{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"JoshuaAlves-Patrocinador Repetido\",\n  \"type\": \"empresa\",\n  \"email\": \"joshuaalves-postman@example.com\",\n  \"website\": \"https://example.com\",\n  \"description\": \"Patrocinador criado pelo Postman\",\n  \"animals\": [\n    \"{{animalId}}\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/sponsors",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "sponsors"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Patrocinadores de um animal",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Estado 200\", () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Formato {code,http,type,body}\", () => {",
+                  "  pm.expect(json).to.include.keys(\"code\", \"http\", \"type\");",
+                  "  pm.expect(json.body).to.be.an(\"array\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "{{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/animals/{{animalId}}/sponsors",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "animals",
+                "{{animalId}}",
+                "sponsors"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Remover patrocinador",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Estado 200\", () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Formato {code,http,type}\", () => {",
+                  "  pm.expect(json).to.include.keys(\"code\", \"http\", \"type\");",
+                  "",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "{{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/sponsors/{{sponsorId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "sponsors",
+                "{{sponsorId}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Especialistas",
+      "item": [
+        {
+          "name": "Listar especialista",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Estado 200\", () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Formato {code,http,type,body}\", () => {",
+                  "  pm.expect(json).to.include.keys(\"code\", \"http\", \"type\");",
+                  "  pm.expect(json.body).to.be.an(\"array\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "{{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/experts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "experts"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Criar especialista",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Estado 201\", () => pm.response.to.have.status(201));",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Formato {code,http,type,body}\", () => {",
+                  "  pm.expect(json).to.include.keys(\"code\", \"http\", \"type\");",
+                  "  pm.expect(json).to.have.property(\"body\");",
+                  "});",
+                  "pm.collectionVariables.set(\"expertId\", pm.response.json().body._id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "{{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"JoshuaAlves-Especialista Postman\",\n  \"title\": \"Dr.\",\n  \"institution\": \"Universidade de Exemplo\",\n  \"email\": \"joshuaalves-postman-expert@example.com\",\n  \"website\": \"https://example.com\",\n  \"bio\": \"Especialista criado pelo Postman\",\n  \"specialization\": {\n    \"groups\": [\n      \"mamifero\"\n    ],\n    \"animals\": []\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/experts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "experts"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Obter especialista por id",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Estado 200\", () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Formato {code,http,type,body}\", () => {",
+                  "  pm.expect(json).to.include.keys(\"code\", \"http\", \"type\");",
+                  "  pm.expect(json).to.have.property(\"body\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "{{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/experts/{{expertId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "experts",
+                "{{expertId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Atualizar especialista",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Estado 200\", () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Formato {code,http,type,body}\", () => {",
+                  "  pm.expect(json).to.include.keys(\"code\", \"http\", \"type\");",
+                  "  pm.expect(json).to.have.property(\"body\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "{{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"JoshuaAlves-Especialista Postman\",\n  \"title\": \"Dr.\",\n  \"institution\": \"Universidade de Exemplo\",\n  \"email\": \"joshuaalves-postman-expert@example.com\",\n  \"website\": \"https://example.com\",\n  \"bio\": \"Atualizado\",\n  \"specialization\": {\n    \"groups\": [\n      \"mamifero\"\n    ],\n    \"animals\": []\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/experts/{{expertId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "experts",
+                "{{expertId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Desativar especialista",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Estado 200\", () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Formato {code,http,type}\", () => {",
+                  "  pm.expect(json).to.include.keys(\"code\", \"http\", \"type\");",
+                  "",
+                  "});",
+                  "pm.test(\"code = Deactivated\", () => pm.expect(pm.response.json().code).to.eql(\"Deactivated\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "{{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/experts/deactivate/{{expertId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "experts",
+                "deactivate",
+                "{{expertId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Ativar especialista",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Estado 200\", () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Formato {code,http,type}\", () => {",
+                  "  pm.expect(json).to.include.keys(\"code\", \"http\", \"type\");",
+                  "",
+                  "});",
+                  "pm.test(\"code = Activated\", () => pm.expect(pm.response.json().code).to.eql(\"Activated\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "{{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/experts/activate/{{expertId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "experts",
+                "activate",
+                "{{expertId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Criar especialista sem especialização (erro)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Estado 422\", () => pm.response.to.have.status(422));",
+                  "pm.test(\"code = NoSpecialization\", () => pm.expect(pm.response.json().code).to.eql(\"NoSpecialization\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "{{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"JoshuaAlves-Sem Especializacao\",\n  \"title\": \"Dr.\",\n  \"institution\": \"Universidade de Exemplo\",\n  \"email\": \"joshuaalves-sem-esp@example.com\",\n  \"website\": \"https://example.com\",\n  \"bio\": \"Especialista criado pelo Postman\",\n  \"specialization\": {\n    \"groups\": [],\n    \"animals\": []\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/experts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "experts"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Especialistas de um animal",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Estado 200\", () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Formato {code,http,type,body}\", () => {",
+                  "  pm.expect(json).to.include.keys(\"code\", \"http\", \"type\");",
+                  "  pm.expect(json.body).to.be.an(\"array\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "{{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/animals/{{animalId}}/experts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "animals",
+                "{{animalId}}",
+                "experts"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Remover especialista",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Estado 200\", () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Formato {code,http,type}\", () => {",
+                  "  pm.expect(json).to.include.keys(\"code\", \"http\", \"type\");",
+                  "",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "{{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/experts/{{expertId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "experts",
+                "{{expertId}}"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "sponsorId",
+      "value": ""
+    },
+    {
+      "key": "expertId",
+      "value": ""
+    },
+    {
+      "key": "animalId",
+      "value": ""
+    }
+  ]
+}

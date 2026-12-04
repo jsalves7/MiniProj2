@@ -1,0 +1,53 @@
+# Animalec em Docker:
+#   docker compose up -d mongo            -> só a base de dados (uso com npm run serve / node app.js)
+#   docker compose up -d --build          -> base de dados + back-end (8080) + front-end (8081)
+# A base de dados é local, sem utilizador/password. Os dados ficam no volume animalec-mongo-data.
+services:
+  mongo:
+    image: mongo:7
+    container_name: animalec-mongo
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - animalec-mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: .
+      target: backend
+    container_name: animalec-backend
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    depends_on:
+      mongo:
+        condition: service_healthy
+    # Valores opcionais (SMTP_*) vêm de um ficheiro .env local, que não vai para o Git.
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      # Dentro da rede do Compose a base de dados chama-se "mongo" (tem prioridade sobre o .env).
+      MONGODB_URI: mongodb://mongo:27017/test
+
+  frontend:
+    build:
+      context: .
+      target: frontend
+      args:
+        API_URL: http://localhost:8080
+    container_name: animalec-frontend
+    restart: unless-stopped
+    ports:
+      - "8081:8081"
+    depends_on:
+      - backend
+
+volumes:
+  animalec-mongo-data:
