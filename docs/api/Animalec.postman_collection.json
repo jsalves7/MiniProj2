@@ -1,13 +1,56 @@
 {
   "info": {
     "name": "Animalec API",
-    "description": "Coleção da API do Animalec (Tarefa 3.2). Execute primeiro «Login» para guardar o token. Os dados criados usam o prefixo JoshuaAlves- e são removidos no fim de cada pasta.",
+    "description": "Coleção da API do Animalec (Tarefa 3.2). Execute primeiro «Criar utilizador de teste» (só uma vez) e depois «Login» para guardar o token. Os dados criados usam o prefixo JoshuaAlves- e são removidos no fim de cada pasta.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
     {
       "name": "Autenticação",
       "item": [
+        {
+          "name": "Criar utilizador de teste",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Estado 201 (criado) ou 409 (já existe)\", () => pm.expect(pm.response.code).to.be.oneOf([201, 409]));",
+                  "if (pm.response.code === 201) pm.environment.set(\"token\", pm.response.headers.get(\"Authorization\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"JoshuaAlves Teste\",\n  \"type\": \"admin\",\n  \"birth_date\": \"2000-01-01\",\n  \"description\": \"Utilizador de teste da coleção Postman\",\n  \"location\": {\n    \"city\": \"Lisboa\",\n    \"district\": \"Lisboa\",\n    \"country\": \"Portugal\"\n  },\n  \"auth\": {\n    \"username\": \"{{username}}\",\n    \"password\": \"{{password}}\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users"
+              ]
+            },
+            "description": "Só é preciso uma vez: o enunciado indica admin/admin, mas esse utilizador não existe nos dados restaurados. O POST /users é público. Se o utilizador já existir, a API responde 409 UsernameDuplicate e basta fazer Login."
+          }
+        },
         {
           "name": "Login",
           "event": [
@@ -23,7 +66,7 @@
                   "  pm.expect(json).to.have.property(\"body\");",
                   "});",
                   "pm.test(\"Token devolvido no cabeçalho Authorization\", () => pm.expect(pm.response.headers.get(\"Authorization\")).to.be.a(\"string\").and.not.empty);",
-                  "pm.environment.set(\"token\", pm.response.headers.get(\"Authorization\"));",
+                  "if (pm.response.code === 200) pm.environment.set(\"token\", pm.response.headers.get(\"Authorization\"));",
                   "pm.test(\"A resposta não contém a hash da password nem a chave privada\", () => { const a = pm.response.json().body.auth; pm.expect(a).to.not.have.property(\"password\"); pm.expect(a).to.not.have.property(\"private_key\"); });"
                 ]
               }
@@ -39,7 +82,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"admin\"\n}",
+              "raw": "{\n  \"username\": \"{{username}}\",\n  \"password\": \"{{password}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -55,7 +98,7 @@
                 "auth"
               ]
             },
-            "description": "O token vem no cabeçalho de resposta Authorization e é guardado na variável de ambiente token."
+            "description": "O token vem no cabeçalho de resposta Authorization e é guardado na variável de ambiente token. Se der 403, execute antes «Criar utilizador de teste»."
           }
         }
       ]

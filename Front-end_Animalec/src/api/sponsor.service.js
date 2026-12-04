@@ -69,6 +69,9 @@ function handleResponses(code) {
     case 401:
       message = "Não está autorizado a executar esta ação!"
       break;
+    case 404:
+      message = "Registo não encontrado."
+      break;
     case 406:
     case 422:
       message = "Dados inválidos. Verifique os campos e as associações."

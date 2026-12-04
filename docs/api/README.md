@@ -7,7 +7,7 @@ Ficheiros desta pasta:
 | Ficheiro | Descrição |
 | --- | --- |
 | `Animalec.postman_collection.json` | Coleção Postman v2.1 (autenticação, animais, patrocinadores e especialistas), com testes simples em cada pedido |
-| `local.postman_environment.json` | Ambiente Postman com `baseUrl=http://localhost:8080` e `token` vazio |
+| `local.postman_environment.json` | Ambiente Postman com `baseUrl=http://localhost:8080`, `username`/`password` do utilizador de teste e `token` vazio |
 
 ## Formato das respostas
 
@@ -33,10 +33,17 @@ Notas:
 3. O token expira ao fim de 15000 segundos (cerca de 4 h 10 min). Depois disso a API responde `401 InvalidToken` e é preciso fazer login de novo.
 
 ```bash
-# guarda o token numa variável de shell (utilizador de teste da Tarefa: admin/admin)
+# 1. Criar um utilizador de teste (só uma vez; o admin/admin do enunciado não existe nos dados restaurados).
+#    Se já existir, a API responde 409 UsernameDuplicate.
+curl -s -X POST http://localhost:8080/users -H 'Content-Type: application/json' -d '{
+  "name":"JoshuaAlves Teste","type":"admin","birth_date":"2000-01-01","description":"Utilizador de teste",
+  "location":{"city":"Lisboa","district":"Lisboa","country":"Portugal"},
+  "auth":{"username":"JoshuaAlvesTeste","password":"Teste1234"}}'
+
+# 2. Guardar o token numa variável de shell
 TOKEN=$(curl -si -X POST http://localhost:8080/auth \
   -H 'Content-Type: application/json' \
-  -d '{"username":"admin","password":"admin"}' \
+  -d '{"username":"JoshuaAlvesTeste","password":"Teste1234"}' \
   | awk -F': ' 'tolower($1)=="authorization"{print $2}' | tr -d '\r')
 ```
 
@@ -49,7 +56,7 @@ Todos exigem o cabeçalho `Authorization: <token>`, exceto os indicados.
 | Método | Caminho | Autenticação | Corpo | Respostas |
 | --- | --- | --- | --- | --- |
 | `POST` | `/auth` | não | `username` (alfanumérico), `password` | `200 LoginSuccess` (token no cabeçalho `Authorization`), `403 UsernamePasswordWrong`, `406` (validação) |
-| `GET` | `/auth` | sim | — | `200 UserInfoRetrieved`, `401 InvalidToken` |
+| `GET` | `/auth` | sim | — | `200 UserInfoRetrieved` (utilizador sem a hash da password nem a chave privada), `401 InvalidToken` |
 
 ### Animais
 
@@ -110,7 +117,7 @@ Nota: tem de haver **pelo menos um grupo ou um animal** na especialização; cas
 
 ### Outros recursos
 
-A API tem ainda `/questions`, `/quizzes`, `/users`, `/users/levels` e `/emails`, herdados da Tarefa 3.1 e não alterados nesta tarefa (mesmo formato de resposta e mesma autenticação, exceto `POST /users` e `POST /emails`, que são públicos).
+A API tem ainda `/questions`, `/quizzes`, `/users`, `/users/levels` e `/emails`, herdados da Tarefa 3.1 (mesmo formato de resposta e mesma autenticação, exceto `POST /users` e `POST /emails`, que são públicos). Nesta tarefa só mudou o tratamento da password e das chaves em `/users`: as respostas de `POST` e `PUT /users` e o login (`POST /auth` e `GET /auth`) já não devolvem a hash nem a `private_key`, e o `PUT /users/:id` só altera a password se for enviado um valor novo e não apaga as credenciais guardadas. `GET /users` e `GET /users/:id` continuam a devolver o documento completo (ver as limitações no README principal).
 
 ## Códigos de erro
 
@@ -165,8 +172,8 @@ curl -s http://localhost:8080/animals/<ID_ANIMAL>/experts  -H "Authorization: $T
 
 ## Coleção Postman
 
-1. Importe `Animalec.postman_collection.json` e `local.postman_environment.json` e escolha o ambiente «Animalec local».
-2. Execute **Login** primeiro: o teste desse pedido guarda o cabeçalho `Authorization` da resposta na variável `token`.
+1. Importe `Animalec.postman_collection.json` e `local.postman_environment.json` e escolha o ambiente «Animalec local» (traz `baseUrl`, `username` e `password` do utilizador de teste).
+2. Execute **Criar utilizador de teste** (só uma vez; 409 se já existir) e depois **Login**: o teste do Login guarda o cabeçalho `Authorization` da resposta na variável `token` (só em caso de 200).
 3. Execute as pastas por ordem (ou com o Collection Runner). **Listar animais** guarda o `animalId` usado nos patrocinadores e especialistas, e cada pasta cria e remove os seus próprios dados (prefixo `JoshuaAlves-`).
 
 ## Como o front-end comunica com o servidor

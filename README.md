@@ -87,7 +87,7 @@ O enunciado indica `admin` / `admin`, mas esse utilizador **não existe** nos da
 
 - Login reposto do `localStorage` ao recarregar; estilos corrigidos nas rotas aninhadas; `/admin/animals/add` acessível.
 - Animais sem fotografia ou vídeo já não falham; adicionar animal só com fotografia funciona.
-- HTML do detalhe do animal escapado (`src/utils/escape.js`); o login deixou de devolver o hash e a `private_key` (`user.serializer.js`).
+- HTML do modal de detalhe da lista de animais escapado (`src/utils/escape.js`); o login, `GET /auth` e as respostas de `POST`/`PUT /users` deixaram de devolver o hash e a `private_key` (`user.serializer.js`).
 - Email de patrocinador repetido dá 409 `SponsorEmailExists` em vez de 500.
 - Especialistas de um grupo aparecem nos animais desse grupo (`$or`).
 - Coluna **ESTADO** e botão ATIVAR/DESATIVAR nas listas de patrocinadores e especialistas.
@@ -96,8 +96,8 @@ O enunciado indica `admin` / `admin`, mas esse utilizador **não existe** nos da
 ## Modelo de dados e decisões
 
 - Sponsor—Animal N:M (`sponsor.animals[]`); Expert—Animal N:M (`expert.specialization.animals[]`); Expert—Grupo N:M (`expert.specialization.groups[]`, enum `anfibio`, `ave`, `mamifero`, `peixe`, `reptil`). O modelo `Animal` não foi alterado; `group` faz de família e o documento `Animal` de espécie.
-- O servidor valida emails, URLs, ids de animais e grupos, e exige pelo menos um grupo ou animal no especialista. Os erros de negócio respondem **409** (email repetido) ou **422** (animal inexistente, especialista sem grupo nem animal); a validação dos campos mantém o **406** da API base.
-- `active` só muda por `activate`/`deactivate`. As rotas públicas `GET /animals/:id/sponsors` e `/experts` devolvem só registos ativos e sem email.
+- O servidor valida emails, URLs, ids de animais e grupos, e exige pelo menos um grupo ou animal no especialista. Os erros de negócio respondem **409** (email repetido) ou **422** (animal inexistente, especialista sem grupo nem animal); a validação dos campos mantém o **406** da API base. O 409 é um conflito com o estado atual (unicidade do email) e o 422 uma regra de negócio que falha num pedido bem formado; o 406 da validação é herdado e, a rigor, um 400 seria mais correto, porque o 406 é de negociação de conteúdo (`Accept`).
+- `active` só muda por `activate`/`deactivate`. As vistas por animal `GET /animals/:id/sponsors` e `/experts` (exigem sessão, como o resto da API) devolvem só registos ativos e sem email.
 - Detalhes dos endpoints e códigos em `docs/api/README.md`.
 
 ## Coleções partilhadas com outros alunos
@@ -106,7 +106,7 @@ As coleções `sponsors` e `experts` da base da UC são partilhadas com outros a
 
 - Registos sem `active` contam como **ativos** (consulta `active: { $ne: false }`).
 - O email do patrocinador é único (`unique: true`) e comparado sem distinguir maiúsculas, incluindo emails de outros alunos (409 `SponsorEmailExists`).
-- Ids de animais inexistentes são ignorados pelo `populate`, sem erro, e não são alterados.
+- Ids de animais inexistentes nos registos guardados são ignorados pelo `populate` nas leituras. Ao gravar pela API são rejeitados (422 `AnimalNotFound`) e, ao editar no front-end, só são reenviados os ids que existem, por isso os pendentes desaparecem quando o registo é gravado.
 - O `PUT` grava só os campos previstos com `$set`, sem apagar campos extra.
 
 ## Limitações conhecidas
@@ -116,13 +116,14 @@ Já existiam ou ficaram fora do âmbito; não foram alteradas.
 - **Segurança:** `GET /users` e `GET /users/:id` devolvem o hash da palavra-passe e a `private_key` a qualquer autenticado.
 - **Segurança:** `POST /users` é público e aceita `type` (qualquer pessoa se regista como admin); `PUT /users/:id` deixa qualquer autenticado alterar outro utilizador, incluindo o `type`.
 - **Segurança:** as rotas de Sponsors e Experts usam só `checkAuth`, como as restantes entidades da API: confirma a sessão mas não distingue papéis. Qualquer utilizador autenticado pode criar, editar, apagar, ativar e desativar registos, e `GET /sponsors` e `GET /experts` devolvem o documento completo (incluindo o email). Um 403 para quem não é administrador só seria efetivo depois de corrigir `POST /users` e `PUT /users/:id` (ponto anterior); ficou fora do âmbito para manter o comportamento base da API.
+- **Segurança:** há saídas de HTML sem escape herdadas (comentários e vídeo em `Animal.vue`, listas de utilizadores, perguntas e quizzes, `v-html` em `Quiz.vue`), por isso um comentário malicioso pode executar código no browser de quem o vê. `POST /emails` é público e, com SMTP configurado, envia email para o endereço indicado no pedido.
 - **Segurança:** `GET /animals` passa `req.query` diretamente a `Animal.find` (o mesmo acontece em `GET /users`, `/quizzes`, `/questions` e `/users/levels`).
 - `/ranking` avisa de chaves repetidas com nomes de utilizador iguais; o formulário de animal repete `id="txtPhoto"`.
-- `npm run lint` dá cerca de 900 avisos de formatação (`prettier/prettier`) em código original; nenhum erro.
+- `npm run lint` dá cerca de 900 avisos de formatação (`prettier/prettier`), a maior parte em código original e alguns em ficheiros desta tarefa; nenhum erro.
 - O token JWT expira ao fim de 15 000 s.
 
 ## Segredos
 
 - O repositório não contém a ligação à base da UC, palavras-passe nem contas de email; os valores sensíveis vêm do ambiente ou do `.env`.
-- As credenciais do MongoDB Atlas e do Gmail que estavam no `config/config.js` da Tarefa 3.1 **continuam no histórico do Git desse repositório** e devem ser **rodadas**.
+- As credenciais do MongoDB Atlas e do Gmail que estavam no `config/config.js` da Tarefa 3.1 **continuam no histórico do Git desse repositório** e devem ser **rodadas** por quem as gere (vêm do código original do Animalec).
 - A URI da base da UC só aparece aqui como `<URI_DA_BD_DA_UC>`; não a escrever em ficheiros, scripts nem commits.

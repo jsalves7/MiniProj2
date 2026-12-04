@@ -10,7 +10,7 @@ const { publicUser } = require("./user.serializer");
 
 exports.getInfo = (req, res) => {
     let message = AuthMessages.success.s1;
-    message.body = req.user;
+    message.body = publicUser(req.user);
     return res.status(message.http).send(message);
 }
 

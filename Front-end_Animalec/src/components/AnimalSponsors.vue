@@ -18,7 +18,7 @@
           <div>{{typeLabel(item.type)}}</div>
           <a
             v-if="item.website"
-            :href="item.website"
+            :href="safeUrl(item.website)"
             target="_blank"
             rel="noopener noreferrer"
           >Website</a>
@@ -31,13 +31,14 @@
 <script>
 import sponsorService from "@/api/sponsor.service";
 import { typeLabel } from "@/utils/labels";
+import { safeUrl } from "@/utils/url";
 
 export default {
   name: "AnimalSponsors",
   props: {
     animalId: { type: String, required: true }
   },
-  methods: { typeLabel },
+  methods: { typeLabel, safeUrl },
   data() {
     return { items: [], loaded: false, error: false };
   },

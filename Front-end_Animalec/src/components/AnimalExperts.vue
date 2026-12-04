@@ -18,7 +18,7 @@
           <div>{{[item.title, item.institution].filter(Boolean).join(' · ')}}</div>
           <a
             v-if="item.website"
-            :href="item.website"
+            :href="safeUrl(item.website)"
             target="_blank"
             rel="noopener noreferrer"
           >Website</a>
@@ -30,12 +30,14 @@
 
 <script>
 import expertService from "@/api/expert.service";
+import { safeUrl } from "@/utils/url";
 
 export default {
   name: "AnimalExperts",
   props: {
     animalId: { type: String, required: true }
   },
+  methods: { safeUrl },
   data() {
     return { items: [], loaded: false, error: false };
   },
