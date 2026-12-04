@@ -88,7 +88,7 @@ O enunciado indica `admin` / `admin`, mas esse utilizador **não existe** nos da
 - Login reposto do `localStorage` ao recarregar; estilos corrigidos nas rotas aninhadas; `/admin/animals/add` acessível.
 - Animais sem fotografia ou vídeo já não falham; adicionar animal só com fotografia funciona.
 - HTML do detalhe do animal escapado (`src/utils/escape.js`); o login deixou de devolver o hash e a `private_key` (`user.serializer.js`).
-- Email de patrocinador repetido dá 406 `SponsorEmailExists` em vez de 500.
+- Email de patrocinador repetido dá 409 `SponsorEmailExists` em vez de 500.
 - Especialistas de um grupo aparecem nos animais desse grupo (`$or`).
 - Coluna **ESTADO** e botão ATIVAR/DESATIVAR nas listas de patrocinadores e especialistas.
 - Editar perfil volta a gravar; recarregar (F5) uma página de detalhe volta à lista em vez de ficar em branco.
@@ -96,7 +96,7 @@ O enunciado indica `admin` / `admin`, mas esse utilizador **não existe** nos da
 ## Modelo de dados e decisões
 
 - Sponsor—Animal N:M (`sponsor.animals[]`); Expert—Animal N:M (`expert.specialization.animals[]`); Expert—Grupo N:M (`expert.specialization.groups[]`, enum `anfibio`, `ave`, `mamifero`, `peixe`, `reptil`). O modelo `Animal` não foi alterado; `group` faz de família e o documento `Animal` de espécie.
-- O servidor valida emails, URLs, ids de animais e grupos, e exige pelo menos um grupo ou animal no especialista. Erros de negócio respondem **406**.
+- O servidor valida emails, URLs, ids de animais e grupos, e exige pelo menos um grupo ou animal no especialista. Os erros de negócio respondem **409** (email repetido) ou **422** (animal inexistente, especialista sem grupo nem animal); a validação dos campos mantém o **406** da API base.
 - `active` só muda por `activate`/`deactivate`. As rotas públicas `GET /animals/:id/sponsors` e `/experts` devolvem só registos ativos e sem email.
 - Detalhes dos endpoints e códigos em `docs/api/README.md`.
 
@@ -105,7 +105,7 @@ O enunciado indica `admin` / `admin`, mas esse utilizador **não existe** nos da
 As coleções `sponsors` e `experts` da base da UC são partilhadas com outros alunos; os meus dados de teste têm o prefixo `JoshuaAlves-`. Consequências:
 
 - Registos sem `active` contam como **ativos** (consulta `active: { $ne: false }`).
-- O email do patrocinador é único (`unique: true`) e comparado sem distinguir maiúsculas, incluindo emails de outros alunos (406 `SponsorEmailExists`).
+- O email do patrocinador é único (`unique: true`) e comparado sem distinguir maiúsculas, incluindo emails de outros alunos (409 `SponsorEmailExists`).
 - Ids de animais inexistentes são ignorados pelo `populate`, sem erro, e não são alterados.
 - O `PUT` grava só os campos previstos com `$set`, sem apagar campos extra.
 

@@ -60,6 +60,7 @@ function handleResponses(code) {
       message = "Não está autorizado a executar esta ação!"
       break;
     case 406:
+    case 422:
       message = "Dados inválidos. Verifique os campos e as associações."
       break;
     default:

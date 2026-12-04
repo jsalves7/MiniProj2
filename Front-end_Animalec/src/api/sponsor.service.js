@@ -10,14 +10,14 @@ async function request(url, options) {
   if (response.ok) {
     return await response.json();
   } else {
-    // o corpo do 406 pode ser um objeto {code} (email repetido) ou um array de erros de validação
+    // o corpo de um erro pode ser um objeto {code} (por exemplo email repetido) ou, no 406, um array de erros de validação
     let body = null;
     try {
       body = await response.json();
     } catch (e) {
       body = null;
     }
-    if (response.status === 406 && body && body.code === "SponsorEmailExists") {
+    if (response.status === 409 && body && body.code === "SponsorEmailExists") {
       throw Error("Já existe um patrocinador com este email.");
     }
     throw Error(handleResponses(response.status));
@@ -70,7 +70,11 @@ function handleResponses(code) {
       message = "Não está autorizado a executar esta ação!"
       break;
     case 406:
+    case 422:
       message = "Dados inválidos. Verifique os campos e as associações."
+      break;
+    case 409:
+      message = "Já existe um registo com estes dados."
       break;
     default:
       message = "Mensagem desconhecida"

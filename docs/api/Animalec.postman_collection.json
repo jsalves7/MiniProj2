@@ -371,7 +371,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Estado 406\", () => pm.response.to.have.status(406));",
+                  "pm.test(\"Estado 409\", () => pm.response.to.have.status(409));",
                   "pm.test(\"code = SponsorEmailExists\", () => pm.expect(pm.response.json().code).to.eql(\"SponsorEmailExists\"));"
                 ]
               }
@@ -756,7 +756,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Estado 406\", () => pm.response.to.have.status(406));",
+                  "pm.test(\"Estado 422\", () => pm.response.to.have.status(422));",
                   "pm.test(\"code = NoSpecialization\", () => pm.expect(pm.response.json().code).to.eql(\"NoSpecialization\"));"
                 ]
               }

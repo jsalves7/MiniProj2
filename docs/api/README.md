@@ -65,8 +65,8 @@ Todos exigem o cabeçalho `Authorization: <token>`, exceto os indicados.
 | --- | --- | --- | --- |
 | `GET` | `/sponsors` | — | `200 SponsorFound` (lista em `body`) |
 | `GET` | `/sponsors/:id` | — | `200 SponsorFound`, `404 SponsorNotFound`, `406` (id inválido) |
-| `POST` | `/sponsors` | ver abaixo | `201 SponsorCreated` (cabeçalho `location`), `406 AnimalNotFound`, `406 SponsorEmailExists`, `406` (validação) |
-| `PUT` | `/sponsors/:id` | ver abaixo | `200 SponsorUpdated`, `404 SponsorNotFound`, `406 AnimalNotFound`, `406 SponsorEmailExists`, `406` (validação) |
+| `POST` | `/sponsors` | ver abaixo | `201 SponsorCreated` (cabeçalho `location`), `422 AnimalNotFound`, `409 SponsorEmailExists`, `406` (validação) |
+| `PUT` | `/sponsors/:id` | ver abaixo | `200 SponsorUpdated`, `404 SponsorNotFound`, `422 AnimalNotFound`, `409 SponsorEmailExists`, `406` (validação) |
 | `DELETE` | `/sponsors/:id` | — | `200 SponsorDeleted`, `404 SponsorNotFound`, `406` (id inválido) |
 | `PUT` | `/sponsors/activate/:id` | — | `200 Activated`, `404 SponsorNotFound`, `406` (id inválido) |
 | `PUT` | `/sponsors/deactivate/:id` | — | `200 Deactivated`, `404 SponsorNotFound`, `406` (id inválido) |
@@ -89,8 +89,8 @@ Corpo de `POST`/`PUT /sponsors`:
 | --- | --- | --- | --- |
 | `GET` | `/experts` | — | `200 ExpertFound` (lista em `body`) |
 | `GET` | `/experts/:id` | — | `200 ExpertFound`, `404 ExpertNotFound`, `406` (id inválido) |
-| `POST` | `/experts` | ver abaixo | `201 ExpertCreated`, `406 NoSpecialization`, `406 AnimalNotFound`, `406` (validação) |
-| `PUT` | `/experts/:id` | ver abaixo | `200 ExpertUpdated`, `404 ExpertNotFound`, `406 NoSpecialization`, `406 AnimalNotFound`, `406` (validação) |
+| `POST` | `/experts` | ver abaixo | `201 ExpertCreated`, `422 NoSpecialization`, `422 AnimalNotFound`, `406` (validação) |
+| `PUT` | `/experts/:id` | ver abaixo | `200 ExpertUpdated`, `404 ExpertNotFound`, `422 NoSpecialization`, `422 AnimalNotFound`, `406` (validação) |
 | `DELETE` | `/experts/:id` | — | `200 ExpertDeleted`, `404 ExpertNotFound`, `406` (id inválido) |
 | `PUT` | `/experts/activate/:id` | — | `200 Activated`, `404 ExpertNotFound`, `406` (id inválido) |
 | `PUT` | `/experts/deactivate/:id` | — | `200 Deactivated`, `404 ExpertNotFound`, `406` (id inválido) |
@@ -106,7 +106,7 @@ Corpo de `POST`/`PUT /experts`:
 | `specialization.groups` | ver nota | lista com `anfibio`, `ave`, `mamifero`, `peixe`, `reptil` |
 | `specialization.animals` | ver nota | lista de ids de animais; **todos têm de existir** |
 
-Nota: tem de haver **pelo menos um grupo ou um animal** na especialização; caso contrário a resposta é `406 NoSpecialization`.
+Nota: tem de haver **pelo menos um grupo ou um animal** na especialização; caso contrário a resposta é `422 NoSpecialization`.
 
 ### Outros recursos
 
@@ -119,9 +119,9 @@ A API tem ainda `/questions`, `/quizzes`, `/users`, `/users/levels` e `/emails`,
 | `401` | `InvalidToken` | Falta o token, é inválido ou expirou |
 | `403` | `UsernamePasswordWrong` | Utilizador ou password errados no login |
 | `404` | `SponsorNotFound` / `ExpertNotFound` | O id não existe |
-| `406` | `AnimalNotFound` | Algum animal associado não existe |
-| `406` | `SponsorEmailExists` | Já existe um patrocinador com esse email |
-| `406` | `NoSpecialization` | Especialista sem grupos nem animais |
+| `422` | `AnimalNotFound` | Algum animal associado não existe |
+| `409` | `SponsorEmailExists` | Já existe um patrocinador com esse email |
+| `422` | `NoSpecialization` | Especialista sem grupos nem animais |
 | `406` | (lista de erros) | Campo inválido ou id que não é um `ObjectId` |
 | `500` | `InternalError` | Erro inesperado no servidor |
 
@@ -138,7 +138,7 @@ curl -s -X POST http://localhost:8080/sponsors \
   -H "Authorization: $TOKEN" -H 'Content-Type: application/json' \
   -d '{"name":"JoshuaAlves-Exemplo","type":"empresa","email":"exemplo@example.com","animals":["<ID_ANIMAL>"]}'
 
-# Repetir o mesmo email dá 406 SponsorEmailExists
+# Repetir o mesmo email dá 409 SponsorEmailExists
 curl -s -X POST http://localhost:8080/sponsors \
   -H "Authorization: $TOKEN" -H 'Content-Type: application/json' \
   -d '{"name":"JoshuaAlves-Outro","email":"EXEMPLO@example.com"}'
@@ -153,7 +153,7 @@ curl -s -X POST http://localhost:8080/experts \
   -H "Authorization: $TOKEN" -H 'Content-Type: application/json' \
   -d '{"name":"JoshuaAlves-Especialista","email":"esp@example.com","specialization":{"groups":["mamifero"],"animals":[]}}'
 
-# Sem grupos nem animais dá 406 NoSpecialization
+# Sem grupos nem animais dá 422 NoSpecialization
 curl -s -X POST http://localhost:8080/experts \
   -H "Authorization: $TOKEN" -H 'Content-Type: application/json' \
   -d '{"name":"JoshuaAlves-Vazio","email":"vazio@example.com"}'
