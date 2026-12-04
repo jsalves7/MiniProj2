@@ -74,7 +74,7 @@ export default {
     },
     filteredAnimals() {
       const term = this.filter.trim().toLowerCase();
-      return this.animals.filter(animal => animal.name.toLowerCase().includes(term));
+      return this.animals.filter(animal => (animal.name || "").toLowerCase().includes(term));
     },
     selectedAnimals() {
       return this.value.map(id => this.animals.find(animal => animal._id === id)).filter(Boolean);
